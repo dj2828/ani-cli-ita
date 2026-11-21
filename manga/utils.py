@@ -5,7 +5,7 @@ import os
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-BASE_URL = "https://www.mangaworld.mx/"
+BASE_URL = "https://www.mangaworld.me/"
 
 # --- SCRAPING ---
 
@@ -21,10 +21,10 @@ def cerca_nome(query):
             print("[!] MANGA NON TROVATO")
             return False
 
-        titoli = soup.find_all("a", class_="thumb")
+        mangas = soup.find_all("a", class_="card-cover")
         fatto = {}
-        for titolo in titoli:
-            fatto[titolo.get("title").strip()] = {"url": titolo["href"], "img": titolo.find("img")["src"]}
+        for manga in mangas:
+            fatto[manga.get("title").strip()] = {"url": manga["href"], "img": manga.find("img")["src"]}
 
         return fatto if fatto else False
     return False
@@ -35,16 +35,16 @@ def cerca_vol(url):
         soup = BeautifulSoup(response.text, "html.parser")
         volumi = {}
 
-        title = soup.find("h1", class_="name bigger").text.strip()
-        img = soup.find("div", class_="thumb").find("img")["src"]
+        title = soup.find("h1", class_="manga-title display").text.strip()
+        img = soup.find("div", class_="manga-cover").find("img")["src"]
 
-        volumiDiv = soup.find_all("div", class_="volume-element")
+        volumiDiv = soup.find_all("div", class_="volume")
         for volume in volumiDiv:
-            volume_number = volume.find("p", class_="volume-name").text.replace("Volume", "").strip()
-            capitoliDiv = volume.find_all("a", class_="chap")
+            volume_number = volume.find("span", class_="volume-name").text.replace("Volume", "").strip()
+            capitoliDiv = volume.find_all("a", class_="ch")
             capitoli = {}
             for capitolo in capitoliDiv:
-                capitolo_number = capitolo.find("span", class_="d-inline-block").text.replace("Capitolo", "").strip()
+                capitolo_number = capitolo.find("span", class_="ch-name").text.replace("Capitolo", "").strip()
                 capitoli[capitolo_number] = capitolo["href"]
 
             volumi[volume_number] = capitoli
@@ -57,7 +57,7 @@ def getUrlPagina(url_capitolo):
     response = requests.get(url_capitolo)
     if response.status_code == 200:
         soup = BeautifulSoup(response.text, "html.parser")
-        immagini = [img["src"] for img in soup.find_all("img", class_="img-fluid")]
+        immagini = [img["src"] for img in soup.find_all("img", class_="reader-page")]
         immagine = "/".join(immagini[-1].split("/")[:-1])  # Rimuove l'ultima parte dell'URL
         return immagine
     else:
