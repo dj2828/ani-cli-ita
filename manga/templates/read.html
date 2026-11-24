@@ -178,7 +178,7 @@
         const CAP = "{{ cap }}";
         let url_pagine = "";
         let ID = window.location.href;
-            ID = ID.split("read/").at(-1);
+            ID = ID.split("read/").at(-1).split("#")[0];
         const IMG = "{{ img }}";
 
         const select = document.getElementById('select');
@@ -197,6 +197,40 @@
         let index = 1;
         let pagineDiv = null;
         const container = document.getElementById('container');
+
+        // Div attivo (quello che attraversa il centro del viewport)
+        let divCounter = 1;
+        let activeDiv = null;
+
+        // Pagina di destinazione: prima l'hash dell'URL, poi l'ultima pagina salvata
+        const targetId = location.hash.substring(1) || localStorage.getItem(`${TITLE} pag ${CAP}`);
+        let targetReached = !targetId; // senza destinazione si traccia subito
+        history.scrollRestoration = "manual"; // il browser non ripristina lo scroll per conto suo
+
+        const observer = new IntersectionObserver((entries) => {
+            // Finché non arriviamo alla pagina di destinazione non salviamo nulla,
+            // altrimenti il primo div (in cima) sovrascriverebbe la pagina salvata
+            if (!targetReached) return;
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    activeDiv = e.target;
+                    localStorage.setItem(`${TITLE} pag ${CAP}`, activeDiv.id);
+                    history.replaceState(null, "", `#${activeDiv.id}`); // aggiorna l'URL senza scrollare
+                }
+            });
+        }, { rootMargin: "-50% 0px -50% 0px" });
+
+        // Assegna un id, appende al container, osserva il div e, se è quello di destinazione, ci scrolla
+        function aggiungiAlContainer(div) {
+            div.id = divCounter++;
+            container.appendChild(div);
+            observer.observe(div);
+
+            if (!targetReached && div.id === targetId) {
+                targetReached = true;
+                div.scrollIntoView({ block: "start" });
+            }
+        }
         function caricaProssimaImmagine() {
             const img = document.createElement('img');
             const urlPng = `${url_pagine}/${index}.png`;
@@ -215,7 +249,7 @@
                 if (isDoublePage) {
                     // 1. Se c'era già un'immagine spaiata in attesa di compagno, inserisci quel div prima
                     if (pagineDiv && pagineDiv.hasChildNodes()) {
-                        container.appendChild(pagineDiv);
+                        aggiungiAlContainer(pagineDiv);
                         pagineDiv = null;
                     }
 
@@ -225,7 +259,7 @@
                     
                     doubleDiv.appendChild(img);
                     
-                    container.appendChild(doubleDiv);
+                    aggiungiAlContainer(doubleDiv);
                 } else {
                     // Pagina singola standard
                     if (!pagineDiv) {
@@ -237,7 +271,7 @@
 
                     // Se abbiamo raggiunto 2 pagine nel contenitore, appendiamo al container
                     if (pagineDiv.children.length === 2) {
-                        container.appendChild(pagineDiv);
+                        aggiungiAlContainer(pagineDiv);
                         pagineDiv = null; // Resetta per le prossime pagine
                     }
                 }
@@ -264,13 +298,12 @@
 
                     // Se è rimasta 1 sola immagine spaiata nel pagineDiv finale, la appende al container
                     if (pagineDiv && pagineDiv.hasChildNodes()) {
-                        container.appendChild(pagineDiv);
+                        aggiungiAlContainer(pagineDiv);
                         pagineDiv = null;
                     }
 
-                    setTimeout(() => {
-                        window.scrollTo(0, lastScroll);
-                    }, 100);
+                    // Se la pagina di destinazione non esiste in questo capitolo, riattiva comunque il tracciamento
+                    targetReached = true;
                 };
             };
         }
@@ -281,15 +314,6 @@
             // 2. Avvia la ricorsione per caricare tutte le immagini in sequenza
             caricaProssimaImmagine();
         })();
-
-        let lastScroll = localStorage.getItem(`${TITLE} scroll ${CAP}`);
-        document.addEventListener("scroll", () => { 
-            const currentScroll = window.scrollY;
-            // console.log(currentScroll);
-            if (Math.abs(lastScroll - currentScroll) < 100) return;
-            lastScroll = currentScroll;
-            localStorage.setItem(`${TITLE} scroll ${CAP}`, currentScroll);
-        }, { passive: true });
 
         let lastScrollY = window.scrollY;
         const DELTA = 15;
