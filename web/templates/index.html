@@ -190,7 +190,10 @@
             document.cookie = `${nome}=${encodeURIComponent(valore)}; expires=${scadenza.toUTCString()}; path=/`;
         }
         function removeFromHistory(title, el) {
+            const card = el.closest('.anime');
             {% if VERCEL %}
+            card.style.display = 'none'; // Nasconde l'elemento immediatamente
+
             fetch('{{ url_for("ani_api.removeHistory") }}', {
                 method: 'POST',
                 headers: {
@@ -199,8 +202,7 @@
                 body: JSON.stringify({title: title})
             }).then(async response => {
                 if (response.ok) {
-                    // 1. Rimuove l'elemento dalla UI
-                    const card = el.closest('.anime');
+                    // 1. Rimuove l'elemento dalla UI se la richiesta è andata a buon fine
                     if (card) card.remove();
                     
                     // 2. Attende la risoluzione del JSON inviato dal backend Flask
@@ -210,6 +212,9 @@
                         const container = document.getElementById('continua');
                         if (container) container.style.display = 'none';
                     }
+                    card.style.display = ''; // Ripristina la visualizzazione se c'è un errore
+                } else {
+                    console.error('Errore nella richiesta:', response.statusText);
                 }
             });
             {% else %}
@@ -230,7 +235,6 @@
             setCookie("history", JSON.stringify(history));
 
             // rimuove l'elemento dalla UI senza ricaricare la pagina
-            const card = el.closest('.anime'); // adatta la classe al tuo markup
             if (card) card.remove();
 
             // se la history è vuota, nascondi il contenitore "continua"
