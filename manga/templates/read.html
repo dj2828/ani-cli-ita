@@ -30,7 +30,7 @@
         a {
             text-decoration: none;
         }
-        .cambio {
+        .circle {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -77,14 +77,9 @@
             transition: transform ease-in-out 0.3s;
         }
         #zoomContainer {
-            position: fixed;
-            bottom: 150px;
             display: flex;
             flex-direction: row-reverse;
-            top: 0;
-            right: 0;
             z-index: 1000;
-            margin: 10px;
             transition: transform ease-in-out 0.3s;
         }
         #zoomDiv { /* coppiato da music player */
@@ -107,6 +102,18 @@
             transform: translateX(0);
             clip-path: inset(-20px -20px -20px -20px); /* margine negativo per far passare l'ombra */
             pointer-events: auto;
+        }
+
+        #altoADestra {
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            top: 0;
+            right: 0;
+            z-index: 1000;
+            margin: 10px;
+            gap: 10px;
+            transition: transform ease-in-out 0.3s;
         }
 
         @media (max-width: 1200px) {
@@ -140,8 +147,8 @@
 </head>
 <body>
     <div id="tasti-div">
-        <a id="prec" class="cambio" href="?cap={{ cap|int - 1 }}">{{ cap|int - 1 }}</a> <!-- qua sono a perchè non serve js nel href (come in ice.html) -->
-        <select id="select" class="cambio">
+        <a id="prec" class="circle" href="?cap={{ cap|int - 1 }}">{{ cap|int - 1 }}</a> <!-- qua sono a perchè non serve js nel href (come in ice.html) -->
+        <select id="select" class="circle">
             {% for vol_number, capitoli in volumi|dictsort() %} <!-- dictsort per ordinare i volumi da 1 a n -->
                 <optgroup label="-- {{ vol_number }} --">
                     {% for capitolo_number, capitolo_url in capitoli|dictsort() %}
@@ -150,16 +157,19 @@
                 </optgroup>
             {% endfor %}
         </select>
-        <a id="succ" class="cambio" href="?cap={{ cap|int + 1 }}">{{ cap|int + 1 }}</a>
+        <a id="succ" class="circle" href="?cap={{ cap|int + 1 }}">{{ cap|int + 1 }}</a>
     </div>
 
-    <div id="zoomContainer">
-        <div id="zoomDiv">
-            <div id="zoomBtn-" class="cambio" onclick="modificaZoom(0)"><i class="fa-solid  fa-rotate-right"></i></div>
-            <div id="zoomBtn+" class="cambio" onclick="modificaZoom(10)"><i class="fa-solid  fa-plus"></i></div>
-            <div id="zoomBtn-" class="cambio" onclick="modificaZoom(-10)"><i class="fa-solid  fa-minus"></i></div>
+    <div id="altoADestra">
+        <div id="zoomContainer">
+            <div id="zoomDiv">
+                <div id="zoomBtn-" class="circle" onclick="modificaZoom(0)"><i class="fa-solid  fa-rotate-right"></i></div>
+                <div id="zoomBtn+" class="circle" onclick="modificaZoom(10)"><i class="fa-solid  fa-plus"></i></div>
+                <div id="zoomBtn-" class="circle" onclick="modificaZoom(-10)"><i class="fa-solid  fa-minus"></i></div>
+            </div>
+            <div id="zoomBtn" class="circle" style="z-index: 9000;" onclick="zoomDiv.classList.toggle('active')"><i class="fa-solid fa-magnifying-glass"></i></div>
         </div>
-        <div id="zoomBtn" class="cambio" style="z-index: 9000;" onclick="zoomDiv.classList.toggle('active')"><i class="fa-solid  fa-magnifying-glass"></i></div>
+        <div id="dummyPageBtn" class="circle" style="z-index: 9000; display: none;" onclick="addDummyPage()"><i class="fa-solid fa-arrow-turn-down"></i></div>
     </div>
     <a href="" id="indietro"><div class="button" style="position: fixed;">Indietro</div></a>
     <div id="container" style="display: flex; flex-direction: column; align-items: center;"></div>
@@ -304,6 +314,8 @@
 
                     // Se la pagina di destinazione non esiste in questo capitolo, riattiva comunque il tracciamento
                     targetReached = true;
+
+                    getDummyPage();
                 };
             };
         }
@@ -434,6 +446,42 @@
 
             addToHistory(last);
         }, 30000); // 30 secondi
+
+        function slidePages() {
+            const divPagine = document.getElementsByClassName("pagine");
+            for (let i = 0; i < divPagine.length - 1; i++) {
+                const corrente = divPagine[i];
+                const successivo = divPagine[i + 1];
+
+                if (corrente.children.length >= 2) {
+                    const ultimoElemento = corrente.lastElementChild;
+                    successivo.prepend(ultimoElemento);
+                }
+            }
+        }
+        const dummyPageBtn = document.getElementById('dummyPageBtn');
+        function addDummyPage() {
+            if (localStorage.getItem(`dummyPage ${TITLE}`)) {
+                localStorage.removeItem(`dummyPage ${TITLE}`);
+                window.location.reload();
+                return;
+            }
+            alert("Aggiunge una pagina fasulla per fare risultare il giusto layout (il margin della pagina dovrebbe rimanere interno)")
+            localStorage.setItem(`dummyPage ${TITLE}`, true);
+            slidePages();
+            dummyPageBtn.innerHTML = '<i class="fa-solid fa-x"></i>';
+        }
+        function getDummyPage() {
+            dummyPageBtn.style.display = 'flex';
+
+            // mostra il pulsante
+            const dummyPageId = localStorage.getItem(`dummyPage ${TITLE}`);
+            
+            if (!dummyPageId) return;
+
+            dummyPageBtn.innerHTML = '<i class="fa-solid fa-x"></i>';
+            slidePages();
+        }
     </script>
 </body>
 </html>
