@@ -31,17 +31,6 @@ def save_db(data):
     with open(DB_FILE, "w") as f:
         json.dump(data, f, indent=4)
 
-# --- SSL FIX ---
-import urllib3
-# Disabilita il warning "InsecureRequestWarning"
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-# Patcha requests.Session.request per aggiungere verify=False se non presente
-_original_session_request = requests.Session.request
-def _session_request_no_verify(self, method, url, *args, **kwargs):
-    if 'verify' not in kwargs: kwargs['verify'] = False
-    return _original_session_request(self, method, url, *args, **kwargs)
-requests.Session.request = _session_request_no_verify
-
 # --- UTILS ---
 def path_giusto(titolo):
     # Rimuove caratteri illegali per le cartelle
