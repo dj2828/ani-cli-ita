@@ -671,6 +671,9 @@ def syncplay_init(ip=syncplay_ip, url=""):
     proc.wait()
 
 def syncplay_config():
+    syncplay_path = ensure_syncplay()
+    mpv_path = ensure_mpv()
+
     if os.name == 'nt':
         syncplay_config_path = os.path.join(os.path.dirname(syncplay_path), "syncplay.ini")
     else: # path config di linux
@@ -692,9 +695,6 @@ def syncplay_config():
     ])
 
     syncplay_nome = answers["name"]
-
-    syncplay_path = ensure_syncplay()
-    mpv_path = ensure_mpv()
 
     config = f"""
 # ani-cli-ita config
@@ -741,6 +741,7 @@ def scegli_anime():
                 "type": "list",
                 "message": "Seleziona un anime:",
                 "choices": anime_choices,
+                "max_height": "100%",
                 "name": "anime_selection",
             }
         ]
@@ -848,6 +849,7 @@ def rimuovi_preferito():
                 "type": "list",
                 "message": "Seleziona un anime da rimuovere:",
                 "choices": pref_choices,
+                "max_height": "100%",
                 "name": "anime_da_rimuovere",
             }
         ]
@@ -944,6 +946,7 @@ def main():
                 "type": "list",
                 "message": "Scegli un'opzione:",
                 "choices": choices,
+                "max_height": "100%",
                 "name": "scelta_iniziale"
             }
         ]
