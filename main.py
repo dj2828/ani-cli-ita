@@ -428,7 +428,6 @@ def url_jelly(episodi_dict, anime_url, anime_scelto_=False,):
     print("✅ Salvataggio completato e Database aggiornato.")
     sleep(1)
 
-
 def scarica_mp4(url, filepath, ep_num, chunk_size=1024 * 1024):
     def _scrivi_stream(response, tmp_path, filepath, ep_num, byte_iniziali, chunk_size, modo, total=None):
         with open(tmp_path, modo) as f, tqdm(
@@ -702,7 +701,6 @@ readyatstart = True
     with open(syncplay_config_path, "w") as f:
         f.write(config)
 
-
 # --- MENU FUNCTIONS ---
 
 def scegli_anime():
@@ -778,6 +776,7 @@ def scegli_ep(next_ep=False, ricarica=False):
                 "message": f"Scegli un episodio di {anime_scelto}:",
                 "choices": ep_choices,
                 "name": "episode_selection",
+                "max_height": "100%",
                 "cycle": False,
             }
         ]
