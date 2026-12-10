@@ -234,7 +234,7 @@ def ensure_mpv():
 
     raise FileNotFoundError("mpv.exe non trovato dopo l'estrazione")
 
-def carica(url):
+def apriMpv(url):
     url = get_real_video_url(url)
 
     mpv_path = ensure_mpv()
@@ -671,6 +671,17 @@ def syncplay_init(ip=syncplay_ip, url=""):
     proc.wait()
 
 def syncplay_config():
+    if os.name == 'nt':
+        syncplay_config_path = os.path.join(os.path.dirname(syncplay_path), "syncplay.ini")
+    else: # path config di linux
+        syncplay_config_path = os.path.expanduser("~/.config/syncplay.ini")
+
+    with open(syncplay_config_path, "r") as f:
+        config_content = f.read()
+        if "ani-cli-ita config" in config_content:
+            # Syncplay già configurato per Ani-CLI-ITA
+            return
+
     answers = prompt([
         {
             "type": "input",
@@ -685,11 +696,8 @@ def syncplay_config():
     syncplay_path = ensure_syncplay()
     mpv_path = ensure_mpv()
 
-    if os.name == 'nt':
-        syncplay_config_path = os.path.join(os.path.dirname(syncplay_path), "syncplay.ini")
-    else: # path config di linux
-        syncplay_config_path = os.path.expanduser("~/.config/syncplay.ini")
     config = f"""
+# ani-cli-ita config
 [client_settings]
 trusteddomains = ['youtube.com', 'youtu.be', '*.sweetpixel.org']
 perplayerarguments = {{'{mpv_path}': ['--save-position-on-quit']}}
@@ -782,23 +790,23 @@ def scegli_ep(next_ep=False, ricarica=False):
         ]
         try:
             selection_result = prompt(questions)
-            if not selection_result: return
+            if not selection_result:
+                return None
             if selection_result['episode_selection'] == "jelly":
                 url_jelly(episodi, url_scelto)
-                return True
+                return "jelly"
             if selection_result['episode_selection'] == "sync":
                 syncplay = True
                 syncplay_config()
                 os.system('cls' if os.name == 'nt' else 'clear')
-                scegli_ep()
-                return
+                return scegli_ep()
 
             # Find the index of the chosen episode
             selected_link = selection_result['episode_selection']
             ep_attuale = list(episodi.values()).index(selected_link)
 
         except KeyboardInterrupt:
-            return
+            return None
 
     episodio_nome = list(episodi.keys())[ep_attuale]
     url_ep_scelto = BASE_URL + episodi[episodio_nome]
@@ -806,7 +814,9 @@ def scegli_ep(next_ep=False, ricarica=False):
     if syncplay:
         syncplay_init(url=url_ep_scelto)
     else:
-        carica(url_ep_scelto)
+        apriMpv(url_ep_scelto)
+
+    return True
 
 def carica_preferiti():
     if os.path.exists("preferiti.json"):
@@ -946,9 +956,11 @@ def main():
 
             if scelta == "cerca":
                 if scegli_anime():
-                    if scegli_ep():
+                    risp = scegli_ep()
+                    if risp == "jelly":
                         return
-                    menu_post_visione()
+                    if risp:
+                        menu_post_visione()
             elif scelta == "rimuovi":
                 rimuovi_preferito()
             elif scelta == "aggiorna":
@@ -961,8 +973,11 @@ def main():
                 url_scelto = scelta["url"]
                 anime_scelto = next(key for key, value in preferiti.items() if value == scelta)
                 print(f"Hai scelto: {anime_scelto}")
-                scegli_ep()
-                menu_post_visione()
+                risp = scegli_ep()
+                if risp == "jelly":
+                    return
+                if risp:
+                    menu_post_visione()
 
         except KeyboardInterrupt:
             print("\nUscita dal programma.")
