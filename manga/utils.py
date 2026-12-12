@@ -45,7 +45,9 @@ def cerca_vol(url):
             capitoli = {}
             for capitolo in capitoliDiv:
                 capitolo_number = capitolo.find("span", class_="ch-name").text.replace("Capitolo", "").strip()
-                capitoli[capitolo_number] = capitolo["href"]
+                capitolo_url = float(capitolo_number if capitolo_number[0] != "0" else capitolo_number[1:]) # Rimuove lo zero davanti se il capitolo è a una cifra (es. 01 -> 1)
+                capitolo_url = int(capitolo_url) if capitolo_url % 1 == 0 else capitolo_url # Toglie il .0 se il capitolo è un numero intero (es. 1.0 -> 1)
+                capitoli[capitolo_url] = capitolo["href"]
 
             volumi[volume_number] = capitoli
 

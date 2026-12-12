@@ -148,17 +148,17 @@
 </head>
 <body>
     <div id="tasti-div">
-        <a id="prec" class="circle" href="?cap={{ prec }}" {% if prec == "0" %}style="opacity: 0; pointer-events: none;"{% endif %}>{{ prec }}</a> <!-- qua sono a perchè non serve js nel href (come in ice.html) -->
+        <a id="prec" class="circle" href="?cap={{ prec }}" {% if prec == "00" %}style="opacity: 0; pointer-events: none;"{% endif %}>{{ prec }}</a> <!-- qua sono a perchè non serve js nel href (come in ice.html) -->
         <select id="select" class="circle">
             {% for vol_number, capitoli in volumi|dictsort() %} <!-- dictsort per ordinare i volumi da 1 a n -->
                 <optgroup label="-- {{ vol_number }} --">
                     {% for capitolo_number, capitolo_url in capitoli|dictsort() %}
-                        <option value="{{ capitolo_url }}" {% if (capitolo_number if capitolo_number[0] != '0' else capitolo_number[1:])|float == cap|float %}selected{% endif %}>{{ capitolo_number if capitolo_number[0] != '0' else capitolo_number[1:] }}</option>
+                        <option value="{{ capitolo_url }}" {% if capitolo_number|float == cap|float %}selected{% endif %}>{{ capitolo_number }}</option>
                     {% endfor %}
                 </optgroup>
             {% endfor %}
         </select>
-        <a id="succ" class="circle" href="?cap={{ succ }}" {% if succ == "0" %}style="opacity: 0; pointer-events: none;"{% endif %}>{{ succ }}</a>
+        <a id="succ" class="circle" href="?cap={{ succ }}" {% if succ == "00" %}style="opacity: 0; pointer-events: none;"{% endif %}>{{ succ }}</a>
     </div>
 
     <div id="altoADestra">

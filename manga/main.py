@@ -54,13 +54,7 @@ def index():
 @web.route('/read/<path:manga_url>')
 def read(manga_url):
     volumi, title, img = getData(manga_url)
-    cap = request.args.get("cap", "1")
-
-    # aggiunge uno zero davanti se il capitolo è a una cifra (es. 1 -> 01)
-    # per essere ok per "if cap in capitoli_numeri:"
-    # int(float) per trimmare i decimali (es. 1.5 -> 1) per poi str() per fare la len (8.5 -> cap = 08.5)
-    if len(str(int(float(cap)))) == 1:
-        cap = "0" + cap
+    cap = float(request.args.get("cap", 1))
 
     prec = "00"
     succ = "00"
@@ -71,12 +65,6 @@ def read(manga_url):
             # index_attuale è in ordine DECRESCENTE (5, 4, 3, 2, 1) qundi i +- sono invertiti
             prec = capitoli_numeri[index_attuale + 1] if index_attuale + 1 < len(capitoli_numeri) else "00"
             succ = capitoli_numeri[index_attuale - 1] if index_attuale - 1 >= 0 else "00"
-
-    # toglie lo zero davanti se il capitolo è a una cifra (es. 01 -> 1)
-    if prec[0] == '0':
-        prec = prec[1:]
-    if succ[0] == '0':
-        succ = succ[1:]
 
     return render_template(f'{T}read.html', volumi=volumi, title=title, img=img, cap=cap, VERCEL=not IS_STANDALONE, prec=prec, succ=succ)
 
