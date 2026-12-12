@@ -58,7 +58,17 @@ def read(manga_url):
     if not cap:
         cap = 1
 
-    return render_template(f'{T}read.html', volumi=volumi, title=title, img=img, cap=cap, VERCEL=not IS_STANDALONE)
+    prec = "00"
+    succ = "00"
+    for vol_number, capitoli in volumi.items():
+        capitoli_numeri = list(capitoli.keys())
+        if cap in capitoli_numeri:
+            index_attuale = capitoli_numeri.index(cap)
+            # index_attuale è in ordine DECRESCENTE (5, 4, 3, 2, 1) qundi i +- sono invertiti
+            prec = capitoli_numeri[index_attuale + 1] if index_attuale + 1 < len(capitoli_numeri) else "00"
+            succ = capitoli_numeri[index_attuale - 1] if index_attuale - 1 >= 0 else "00"
+
+    return render_template(f'{T}read.html', volumi=volumi, title=title, img=img, cap=cap, VERCEL=not IS_STANDALONE, prec=prec, succ=succ)
 
 @web.route('/getUrlPagina/')
 def getUrlPagina():
