@@ -58,7 +58,8 @@ def read(manga_url):
 
     # aggiunge uno zero davanti se il capitolo è a una cifra (es. 1 -> 01)
     # per essere ok per "if cap in capitoli_numeri:"
-    if len(cap) == 1:
+    # int(float) per trimmare i decimali (es. 1.5 -> 1) per poi str() per fare la len (8.5 -> cap = 08.5)
+    if len(str(int(float(cap)))) == 1:
         cap = "0" + cap
 
     prec = "00"
