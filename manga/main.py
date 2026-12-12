@@ -55,6 +55,7 @@ def index():
 def read(manga_url):
     volumi, title, img = getData(manga_url)
     cap = float(request.args.get("cap", 1))
+    cap = int(cap) if cap % 1 == 0 else cap # Toglie il .0 se il capitolo è un numero intero (es. 1.0 -> 1)
 
     prec = "00"
     succ = "00"
