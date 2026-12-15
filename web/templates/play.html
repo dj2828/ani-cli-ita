@@ -525,6 +525,13 @@
 
             initSkipIntro(); // re-inizializza skip intro per il nuovo episodio
 
+            // rimuove il video corrente per una response istantanea, così da evitare che il video precedente
+            // continui a riprodursi mentre il nuovo viene caricato e quindi sembra che non abbia cliccato
+            video.pause();
+            video.src = '';
+            video.load();
+
+            // carica il nuovo video
             loadVideo(epUrl);
             
             caricaImmagineInMediasession();
