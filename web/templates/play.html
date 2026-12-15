@@ -577,9 +577,10 @@
                         opInterval = op ? [op.interval.start_time, op.interval.end_time] : null;
                         edInterval = ed ? [ed.interval.start_time, ed.interval.end_time] : null;
 
-                        // Aggiungi 5 secondi all'inizio e sottrai 5 secondi alla fine
-                        opInterval = opInterval ? [opInterval[0] + 5, opInterval[1] - 5] : null;
-                        edInterval = edInterval ? [edInterval[0] + 5, edInterval[1] - 5] : null;
+                        // Aggiungi 1 secondi all'inizio e sottrai 1 secondo alla fine
+                        opInterval = opInterval ? [opInterval[0] + 1, opInterval[1] - 1] : null;
+                        edInterval = edInterval ? [edInterval[0] + 5, edInterval[1] - 1] : null;
+                                                                // | questo è cosi perchè si
 
                         if (!opInterval) {
                             console.warn('Intro skipper: no OP data found');
